@@ -9,13 +9,13 @@ El proyecto busca desarrollar un sistema de software para la optimización de la
 El sistema constará de los siguientes componentes:
 
 ### **Backend:**
-- Desarrollado en Flask.
+- Desarrollado en Django y FastAPI.
 - Gestión de órdenes de medicamentos y seguimiento de entregas.
 - Base de datos PostgreSQL alojada en la nube.
 - API REST para la comunicación con el frontend.
 
 ### **Frontend:**
-- Web app en React con Vite.
+- HTML, CSS & JS
 - Interfaz para que pacientes y administradores consulten el estado de sus pedidos.
 - Panel para farmacias y personal de salud para gestionar las órdenes.
 
@@ -86,8 +86,7 @@ El sistema constará de los siguientes componentes:
 
 ### Modelo de Contexto
 
-
-![Modelo_Contexto_Multimedia drawio](https://github.com/user-attachments/assets/e2ba0f7c-21ff-462b-b589-a02a4a64f670)
+![Modelo_Contexto_Multimedia drawio](https://github.com/user-attachments/assets/e538df5f-99ce-44c2-922f-4443962b8c3e)
 
 
 ## 3. Actividades y Artefactos
