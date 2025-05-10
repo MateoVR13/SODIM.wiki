@@ -89,6 +89,23 @@ El sistema constará de los siguientes componentes:
 ![Modelo_Contexto_Multimedia drawio](https://github.com/user-attachments/assets/e538df5f-99ce-44c2-922f-4443962b8c3e)
 
 
+
+# Historia de Usuario Sugerida
+
+(Propuesta) Historia Seleccionada: Seguimiento del estado de un pedido de medicamentos
+
+Como paciente, quiero consultar en tiempo real el estado de mi pedido de medicamentos, para saber cuándo y dónde debo recogerlo, y evitar filas o confusiones.
+
+Se enfoca directamente en la interfaz de usuario, especialmente desde el rol del paciente.
+Permite aplicar elementos visuales enriquecidos como:
+- Línea de progreso del pedido (solicitado → aprobado → despachado → entregado)
+- Mensajes y alertas contextuales
+- Colores, íconos y microinteracciones
+- Brinda una experiencia útil, clara y centrada en el usuario final, ideal para mostrar calidad visual y de usabilidad.
+- Puede incluir elementos de accesibilidad (texto alternativo, contrastes, adaptabilidad móvil).
+
+![image](https://github.com/user-attachments/assets/f800d84e-6fb2-490b-a964-df938dfb615a)
+
 ## 3. Actividades y Artefactos
 
 ### 3.1. Definición del Contexto y Alcance
