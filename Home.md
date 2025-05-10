@@ -20,69 +20,69 @@ El sistema constará de los siguientes componentes:
 - Panel para farmacias y personal de salud para gestionar las órdenes.
 
 ### Flujo del Sistema SODIM:
+1. Médico Genera la Prescripción (Actor: Médico)
 
-#### 1. Médico Genera la Prescripción (Actor: Médico)
-- **Acción**: El médico de una EPS genera una prescripción médica para un paciente a través de la GUI para médicos.
-- **API involucrada**: Prescripción Médica API
-  - **Endpoint**: `POST /prescriptions` (envía los datos de la prescripción).
-  - **Entrada**: Datos de la prescripción médica (medicamento, dosis, condiciones del paciente, etc.).
-  - **Proceso**: El sistema calcula el puntaje de prioridad basándose en el estado de salud, grupo poblacional, condiciones especiales (como enfermedades crónicas), y el tiempo de espera del paciente.
-- **Responsabilidad**: Este servicio maneja el cálculo de la prioridad para cada prescripción y la registra en la base de datos.
+    Acción: El médico de una EPS genera una prescripción médica para un paciente a través de la GUI para médicos.
 
-#### 2. Verificación de Sistema de Distribución de la EPS (Actor: Sistema de EPS / Operador Logístico Externo)
-- **Acción**: La prescripción generada es enviada a la siguiente etapa para determinar el sistema de distribución.
-- **API involucrada**: Distribución API
-  - **Endpoint**: `GET /distribution-system/{eps_id}` (verifica si la EPS tiene su propio sistema de distribución).
-  - **Entrada**: ID de la EPS que recibe la prescripción.
-  - **Salida**: Identificación del sistema de distribución (interno de EPS o externo).
-- **Responsabilidad**: Determina si la EPS tiene su propio sistema de distribución o si debe enviarse a un operador logístico externo.
+    Proceso: El médico selecciona el medicamento, la dosis, las condiciones del paciente y la frecuencia de la prescripción. El sistema calcula el puntaje de prioridad basándose en el estado de salud, grupo poblacional, condiciones especiales (como enfermedades crónicas), y el tiempo de espera del paciente.
 
-#### 3. Envío de Solicitud de Entrega (Actor: EPS / Operador Logístico Externo)
-- **Acción**: Si la EPS tiene un sistema propio, la solicitud se enviará a este. Si no, se enviará al operador logístico externo de la ciudad.
-- **API involucrada**: Distribución API
-  - **Endpoint**: `POST /orders` (envía la prescripción para su procesamiento).
-  - **Entrada**: Datos de la prescripción con el puntaje de prioridad y los detalles de distribución.
-  - **Proceso**: El sistema procesa la prescripción en función del sistema de distribución determinado (interno o externo).
+    Responsabilidad: El sistema guarda la prescripción en la base de datos y calcula el puntaje de prioridad.
 
-#### 4. Gestión de Inventario de Medicamentos (Actor: Sistema de Inventario EPS / Operador Logístico Externo)
-- **Acción**: El sistema de distribución verifica si el medicamento está disponible en el inventario.
-- **API involucrada**: Inventario API
-  - **Endpoint**: `GET /inventory/{medication_id}` (verifica el stock disponible para el medicamento solicitado).
-  - **Entrada**: ID del medicamento (prescripción) y la EPS/operador logístico que gestiona la entrega.
-  - **Salida**: Disponibilidad del medicamento.
-- **Responsabilidad**: El sistema verifica si hay stock suficiente para cumplir con la entrega. Si no, puede asignar el medicamento a un paciente con mayor prioridad o crear un aviso para reabastecimiento.
+2. Verificación de Sistema de Distribución de la EPS (Actor: Sistema de EPS / Operador Logístico Externo)
 
-#### 5. Orden de Entrega Generada y Confirmación de Medicamento POS (Actor: EPS / Operador Logístico Externo)
-- **Acción**: Si la prescripción es de un medicamento POS (medicamento del Plan Obligatorio de Salud), se acepta automáticamente y se genera la orden de entrega.
-- **API involucrada**: Orden de Entrega API
-  - **Endpoint**: `POST /delivery-orders` (genera la orden de entrega de medicamentos POS).
-  - **Entrada**: Datos de la orden (incluyendo medicamento POS, paciente, dirección de entrega).
-  - **Proceso**: La orden se acepta y se crea en el sistema, notificando al paciente por correo electrónico o teléfono.
-- **Responsabilidad**: Crear y enviar la orden de entrega de medicamento POS al paciente.
+    Acción: La prescripción generada es enviada a la siguiente etapa para determinar el sistema de distribución.
 
-#### 6. Procesamiento de Medicamentos No POS (Actor: EPS / Operador Logístico Externo)
-- **Acción**: Si la prescripción es para un medicamento No POS (requiere autorización especial), el sistema verifica la prioridad del paciente.
-- **API involucrada**: Medicamentos No PBS API
-  - **Endpoint**: `POST /non-pos-orders` (gestiona la orden de medicamentos No POS).
-  - **Entrada**: Prescripción, puntaje de prioridad, detalles del paciente.
-  - **Proceso**: Si el puntaje de prioridad es alto, la solicitud se procesa de inmediato y se notifica al paciente sobre la fecha y lugar de entrega.
-- **Responsabilidad**: Este servicio evalúa la prioridad y acelera el proceso de entrega según el puntaje.
+    Proceso: El sistema verifica si la EPS tiene su propio sistema de distribución o si debe enviarse a un operador logístico externo de la ciudad. Esto se determina automáticamente según la configuración de la EPS.
 
-#### 7. Confirmación de la Orden de Entrega (Actor: Operador Logístico Externo / Farmacia EPS)
-- **Acción**: El operador logístico o la farmacia EPS confirma la entrega del medicamento al paciente.
-- **API involucrada**: Confirmación de Entrega API
-  - **Endpoint**: `POST /delivery-confirmation` (confirma la entrega del medicamento).
-  - **Entrada**: ID de la orden, estado de entrega (completa o fallida).
-  - **Salida**: Confirmación de entrega o notificación de fallo.
-- **Responsabilidad**: El operador logístico o farmacia actualiza el estado de la entrega, asegurando que el medicamento haya sido recibido correctamente.
+    Responsabilidad: Determina si la EPS tiene su propio sistema de distribución o si debe ser gestionado por un operador logístico externo.
 
-#### 8. Notificación al Paciente (Actor: Paciente)
-- **Acción**: El paciente recibe una notificación (por teléfono o correo electrónico) sobre el estado de su orden.
-- **API involucrada**: Notificación API
-  - **Endpoint**: `POST /notifications` (envía la notificación de la orden).
-  - **Entrada**: Información del paciente (teléfono, correo) y detalles de la orden.
-  - **Salida**: Confirmación de que la notificación ha sido enviada correctamente.
-- **Responsabilidad**: Enviar al paciente la información de la entrega, incluyendo la fecha, hora y lugar de la entrega.
+3. Envío de Solicitud de Entrega (Actor: EPS / Operador Logístico Externo)
+
+    Acción: Si la EPS tiene un sistema propio, la solicitud se enviará a este. Si no, se enviará al operador logístico externo de la ciudad.
+
+    Proceso: El sistema toma la prescripción y asigna una orden de entrega, generando los detalles de la solicitud.
+
+    Responsabilidad: El sistema procesa la prescripción en función del sistema de distribución determinado (interno o externo).
+
+4. Gestión de Inventario de Medicamentos (Actor: Sistema de Inventario EPS / Operador Logístico Externo)
+
+    Acción: El sistema de distribución verifica si el medicamento está disponible en el inventario.
+
+    Proceso: El sistema revisa si hay suficiente stock disponible para cumplir con la entrega de medicamentos. Si no hay suficiente stock, el sistema puede asignar la entrega a un paciente con mayor prioridad o generar un aviso para reabastecimiento.
+
+    Responsabilidad: Verificar si el medicamento está en stock. Si no lo está, se gestiona la espera o reabastecimiento.
+
+5. Orden de Entrega Generada y Confirmación de Medicamento POS (Actor: EPS / Operador Logístico Externo)
+
+    Acción: Si la prescripción es de un medicamento POS (medicamento del Plan Obligatorio de Salud), se acepta automáticamente y se genera la orden de entrega.
+
+    Proceso: El sistema crea la orden de entrega para los medicamentos POS y notifica al paciente sobre la entrega programada.
+
+    Responsabilidad: El sistema crea y confirma la orden de entrega del medicamento POS al paciente.
+
+6. Procesamiento de Medicamentos No POS (Actor: EPS / Operador Logístico Externo)
+
+    Acción: Si la prescripción es para un medicamento No POS (requiere autorización especial), el sistema verifica la prioridad del paciente.
+
+    Proceso: El sistema evalúa la prioridad del paciente en función del puntaje generado anteriormente. Si el puntaje de prioridad es alto, la solicitud se procesa de inmediato y se notifica al paciente sobre la fecha y lugar de entrega.
+
+    Responsabilidad: Evaluar la prioridad del paciente y acelerar el proceso de entrega si es necesario.
+
+7. Confirmación de la Orden de Entrega (Actor: Operador Logístico Externo / Farmacia EPS)
+
+    Acción: El operador logístico o la farmacia EPS confirma la entrega del medicamento al paciente.
+
+    Proceso: El operador logístico o la farmacia actualiza el estado de la entrega de la orden. Si la entrega fue exitosa, se marca como "entregada". Si hubo problemas, se marca como "fallida".
+
+    Responsabilidad: Actualizar el estado de la entrega en el sistema, asegurando que el medicamento haya sido recibido correctamente por el paciente.
+
+8. Notificación al Paciente (Actor: Paciente)
+
+    Acción: El paciente recibe una notificación (por teléfono o correo electrónico) sobre el estado de su orden.
+
+    Proceso: El sistema envía al paciente una notificación con los detalles de la entrega, incluyendo la fecha, hora y lugar de la entrega.
+
+    Responsabilidad: Enviar una notificación al paciente informando sobre la entrega de su medicamento.
 
 ### Modelo de Contexto
 
