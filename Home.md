@@ -104,7 +104,13 @@ Permite aplicar elementos visuales enriquecidos como:
 - Brinda una experiencia útil, clara y centrada en el usuario final, ideal para mostrar calidad visual y de usabilidad.
 - Puede incluir elementos de accesibilidad (texto alternativo, contrastes, adaptabilidad móvil).
 
+## Para Web
 ![image](https://github.com/user-attachments/assets/f800d84e-6fb2-490b-a964-df938dfb615a)
+
+## Para móviles
+
+![image](https://github.com/user-attachments/assets/e0c12288-348a-4102-bf0b-d9b937bb6ae3)
+
 
 ## 3. Actividades y Artefactos
 
